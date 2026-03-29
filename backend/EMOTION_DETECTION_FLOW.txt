@@ -1,0 +1,124 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                    FACIAL EMOTION DETECTION SYSTEM FLOW                       ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                          REAL-TIME ANALYSIS FLOW                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+    USER STARTS INTERVIEW
+           │
+           ▼
+    ┌──────────────┐
+    │   Webcam     │ ◄─── getUserMedia API
+    │   Activated  │
+    └──────┬───────┘
+           │
+           ▼
+    ┌──────────────┐
+    │  Recording   │
+    │   Started    │
+    └──────┬───────┘
+           │
+           ▼
+    ┌──────────────────────────────────┐
+    │  Every 3 Seconds:                │
+    │  1. Capture frame from video     │
+    │  2. Convert to JPEG blob         │
+    │  3. Send to API                  │
+    └──────┬───────────────────────────┘
+           │
+           ▼
+    ┌──────────────────────────────────┐
+    │  POST /api/interview/            │
+    │       analyze-frame              │
+    │                                  │
+    │  Headers:                        │
+    │    Authorization: Bearer token   │
+    │  Body:                           │
+    │    FormData with 'frame' image   │
+    └──────┬───────────────────────────┘
+           │
+           ▼
+    ┌──────────────────────────────────┐
+    │  BACKEND PROCESSING:             │
+    │                                  │
+    │  1. Receive image                │
+    │  2. Save temporarily             │
+    │  3. Load with OpenCV             │
+    │  4. Detect face (Haar Cascade)   │
+    │  5. Analyze emotion (DeepFace)   │
+    │  6. Calculate confidence         │
+    │  7. Delete temp file             │
+    └──────┬───────────────────────────┘
+           │
+           ▼
+    ┌──────────────────────────────────┐
+    │  RESPONSE:                       │
+    │  {                               │
+    │    "success": true,              │
+    │    "emotion": "happy",           │
+    │    "confidence": 85.5,           │
+    │    "all_emotions": {             │
+    │      "happy": 85.5,              │
+    │      "neutral": 10.2,            │
+    │      "surprise": 4.3             │
+    │    }                             │
+    │  }                               │
+    └──────┬───────────────────────────┘
+           │
+           ▼
+    ┌──────────────────────────────────┐
+    │  FRONTEND DISPLAY:               │
+    │                                  │
+    │  ┌────────────────────────┐     │
+    │  │  😊 HAPPY              │     │
+    │  │  85.5% confidence      │     │
+    │  └────────────────────────┘     │
+    │                                  │
+    │  Overlay on video feed           │
+    └──────────────────────────────────┘
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         BATCH ANALYSIS FLOW                                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+    USER SUBMITS INTERVIEW
+           │
+           ▼
+    ┌──────────────────────────────────┐
+    │  1. Start Session                │
+    │     POST /api/interview/start    │
+    │     Returns: interview_id        │
+    └──────┬───────────────────────────┘
+           │
+           ▼
+    ┌──────────────────────────────────┐
+    │  2. Upload Video                 │
+    │     POST /api/interview/upload   │
+    │     Body: video file + id        │
+    │     Saves to: uploads/videos/    │
+    └──────┬───────────────────────────┘
+           │
+           ▼
+    ┌──────────────────────────────────┐
+    │  3. Analyze Interview            │
+    │     POST /api/interview/analyze  │
+    │     Body: {                      │
+    │       interview_id,              │
+    │       confidence,                │
+    │       communication,             │
+    │       technical                  │
+    │     }                            │
+    └──────┬───────────────────────────┘
+           │
+           ▼
+    ┌──────────────────────────────────────────────────────────┐
+    │  BACKEND VIDEO ANALYSIS:                                 │
+    │                                                           │
+    │  1. Load video from path                                 │
+    │  2. Open with OpenCV VideoCapture                        │
+    │  3. Loop through frames:                                 │
+    │     ├─ Sample every 30th frame                           │
+    │     ├─ Detect face (Haar Cascade)    

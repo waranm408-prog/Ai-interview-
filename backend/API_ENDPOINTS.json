@@ -1,0 +1,38 @@
+{
+  "base_url": "http://localhost:5000/api",
+  "authentication": {
+    "register": "POST /auth/register",
+    "login": "POST /auth/login",
+    "profile": "GET /auth/profile (JWT)",
+    "forgot_password": "POST /auth/send-otp",
+    "verify_otp": "POST /auth/verify-otp",
+    "reset_password": "POST /auth/reset-password"
+  },
+  "aptitude": {
+    "get_questions": "GET /aptitude/questions?difficulty=medium&limit=10 (JWT)",
+    "submit_test": "POST /aptitude/submit (JWT)",
+    "get_results": "GET /aptitude/result/{user_id} (JWT)"
+  },
+  "interview": {
+    "start_session": "POST /interview/start (JWT)",
+    "upload_video": "POST /interview/upload (JWT, multipart/form-data)",
+    "analyze": "POST /interview/analyze (JWT)",
+    "get_results": "GET /interview/result/{user_id} (JWT)"
+  },
+  "ats": {
+    "upload_resume": "POST /ats/upload (JWT, multipart/form-data)",
+    "analyze": "POST /ats/analyze (JWT)",
+    "get_results": "GET /ats/result/{user_id} (JWT)"
+  },
+  "results": {
+    "get_final": "GET /result/final/{user_id} (JWT)",
+    "get_all": "GET /result/final (JWT)"
+  },
+  "admin": {
+    "users": "GET /admin/users (Admin JWT)",
+    "questions": "GET /admin/questions (Admin JWT)",
+    "interviews": "GET /admin/interviews (Admin JWT)",
+    "ats_reports": "GET /admin/ats-reports (Admin JWT)",
+    "analytics": "GET /admin/analytics (Admin JWT)"
+  }
+}
